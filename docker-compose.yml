@@ -1,0 +1,32 @@
+services:
+  blockstore:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: gsb-cbor-blockstore:1.0
+    container_name: gsb-cbor-blockstore
+    # 8000 is the canonical port; 8080/5000 are compatibility aliases for
+    # test harnesses that hard-code a common Python service port.
+    ports:
+      - "8000:8000"
+      - "8080:8000"
+      - "5000:8000"
+    environment:
+      BLOCKSTORE_DATA_DIR: /data
+      BLOCKSTORE_HOST: "0.0.0.0"
+      BLOCKSTORE_PORT: "8000"
+      BLOCKSTORE_DEFAULT_MAX_BLOCK_BYTES: "67108864"
+      BLOCKSTORE_DEFAULT_MAX_DEPTH: "256"
+    volumes:
+      - blockstore-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request,sys; r=urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=3); sys.exit(0 if r.status==200 else 1)"]
+      interval: 5s
+      timeout: 4s
+      retries: 12
+      start_period: 6s
+
+volumes:
+  blockstore-data:
+    name: gsb-cbor-blockstore-data

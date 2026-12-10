@@ -1,0 +1,281 @@
+{
+  "magic": "d9d9f7",
+  "format": "d9d9f7 prefix + concatenated deterministic RFC 8949 CBOR blocks; no floats, no indefinite lengths; only tag 42 with a 32-byte SHA-256 child digest",
+  "upload": "POST /upload with query params request_id, root, max_block_bytes, max_depth and raw body = file bytes",
+  "valid_samples": [
+    {
+      "file": "shared_subtree.stream",
+      "description": "diamond shared subtree: C shared by M1/M2 and root R"
+    },
+    {
+      "file": "chain.stream",
+      "description": "simple C->M->R chain"
+    },
+    {
+      "file": "empty.stream",
+      "description": "magic only (rejected as NO_BLOCKS on upload, returned by empty-store export)"
+    }
+  ],
+  "malformed": [
+    {
+      "file": "malformed/bad_magic.bin",
+      "bytes": 4,
+      "expected_code": "BAD_MAGIC",
+      "expected_offset": 0,
+      "description": "stream does not start with d9d9f7",
+      "upload_params": {
+        "request_id": "sample-bad_magic.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/empty_body.bin",
+      "bytes": 0,
+      "expected_code": "BAD_MAGIC",
+      "expected_offset": 0,
+      "description": "completely empty request body",
+      "upload_params": {
+        "request_id": "sample-empty_body.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/magic_only.bin",
+      "bytes": 3,
+      "expected_code": "NO_BLOCKS",
+      "expected_offset": 3,
+      "description": "valid magic but no CBOR blocks follow",
+      "upload_params": {
+        "request_id": "sample-magic_only.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/indefinite_array.bin",
+      "bytes": 6,
+      "expected_code": "INDEFINITE_LENGTH",
+      "expected_offset": 3,
+      "description": "indefinite-length array (0x9f ... 0xff)",
+      "upload_params": {
+        "request_id": "sample-indefinite_array.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/indefinite_map.bin",
+      "bytes": 8,
+      "expected_code": "INDEFINITE_LENGTH",
+      "expected_offset": 3,
+      "description": "indefinite-length map",
+      "upload_params": {
+        "request_id": "sample-indefinite_map.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/float_half.bin",
+      "bytes": 6,
+      "expected_code": "FLOAT_FORBIDDEN",
+      "expected_offset": 3,
+      "description": "half-precision float 1.5",
+      "upload_params": {
+        "request_id": "sample-float_half.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/float_single.bin",
+      "bytes": 8,
+      "expected_code": "FLOAT_FORBIDDEN",
+      "expected_offset": 3,
+      "description": "single-precision float 1.0",
+      "upload_params": {
+        "request_id": "sample-float_single.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/float_double.bin",
+      "bytes": 12,
+      "expected_code": "FLOAT_FORBIDDEN",
+      "expected_offset": 3,
+      "description": "double-precision float 1.0",
+      "upload_params": {
+        "request_id": "sample-float_double.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/other_tag.bin",
+      "bytes": 5,
+      "expected_code": "FORBIDDEN_TAG",
+      "expected_offset": 3,
+      "description": "CBOR tag 6 is not allowed (only tag 42)",
+      "upload_params": {
+        "request_id": "sample-other_tag.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/tag42_wrong_length.bin",
+      "bytes": 7,
+      "expected_code": "TAG42_BAD_CONTENT",
+      "expected_offset": 5,
+      "description": "tag 42 wraps a 1-byte string, not 32 bytes",
+      "upload_params": {
+        "request_id": "sample-tag42_wrong_length.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/bad_utf8.bin",
+      "bytes": 6,
+      "expected_code": "BAD_UTF8",
+      "expected_offset": 5,
+      "description": "text string contains invalid UTF-8 byte 0xff",
+      "upload_params": {
+        "request_id": "sample-bad_utf8.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/duplicate_key.bin",
+      "bytes": 10,
+      "expected_code": "DUPLICATE_KEY",
+      "expected_offset": 7,
+      "description": "map has the same key 'a' twice",
+      "upload_params": {
+        "request_id": "sample-duplicate_key.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/key_out_of_order.bin",
+      "bytes": 10,
+      "expected_code": "KEY_ORDER",
+      "expected_offset": 7,
+      "description": "map keys 'b' then 'a' violate deterministic order",
+      "upload_params": {
+        "request_id": "sample-key_out_of_order.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/non_minimal_uint.bin",
+      "bytes": 5,
+      "expected_code": "NON_CANONICAL",
+      "expected_offset": 3,
+      "description": "uint 1 encoded as 18 01 instead of inline 01",
+      "upload_params": {
+        "request_id": "sample-non_minimal_uint.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/truncated_uint32.bin",
+      "bytes": 6,
+      "expected_code": "TRUNCATED",
+      "expected_offset": 6,
+      "description": "uint32 head declares 4 argument bytes, only 2 present",
+      "upload_params": {
+        "request_id": "sample-truncated_uint32.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/undefined_simple.bin",
+      "bytes": 4,
+      "expected_code": "FORBIDDEN_SIMPLE",
+      "expected_offset": 3,
+      "description": "CBOR undefined simple value",
+      "upload_params": {
+        "request_id": "sample-undefined_simple.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/reserved_ai.bin",
+      "bytes": 5,
+      "expected_code": "FORBIDDEN_SIMPLE",
+      "expected_offset": 3,
+      "description": "unassigned simple value 24",
+      "upload_params": {
+        "request_id": "sample-reserved_ai.bin",
+        "root": "sample-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/dangling_child.bin",
+      "bytes": 44,
+      "expected_code": "DANGLING_CHILD",
+      "expected_offset": 8,
+      "description": "tag 42 references a SHA-256 absent from the volume and earlier stream",
+      "upload_params": {
+        "request_id": "sample-dangling",
+        "root": "sample-dangling-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "32"
+      }
+    },
+    {
+      "file": "malformed/deep_nesting.bin",
+      "bytes": 10,
+      "expected_code": "NESTING_TOO_DEEP",
+      "expected_offset": 6,
+      "description": "six nested arrays exceed max_depth=3 (rejected at depth 4)",
+      "upload_params": {
+        "request_id": "sample-deep",
+        "root": "sample-deep-root",
+        "max_block_bytes": "1048576",
+        "max_depth": "3"
+      }
+    },
+    {
+      "file": "malformed/oversized_block.bin",
+      "bytes": 1011,
+      "expected_code": "BLOCK_TOO_LARGE",
+      "expected_offset": 67,
+      "description": "single block (~1006 bytes) exceeds max_block_bytes=64",
+      "upload_params": {
+        "request_id": "sample-oversize",
+        "root": "sample-oversize-root",
+        "max_block_bytes": "64",
+        "max_depth": "32"
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+.git
+.gitignore
+selftest/
+samples/
+**__pycache__/
+**/*.pyc
+**/*.pyo
+data/
+*.db
+*.db-wal
+*.db-shm
+.tmp/
+*.log
+README.md
